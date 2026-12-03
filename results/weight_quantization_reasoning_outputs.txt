@@ -1,0 +1,45 @@
+== part 1
+numpy 2.3.3 | matplotlib 3.10.8 | seed=0
+
+== part 2
+INT8: levels=235  Δ=0.00079  max|err|=0.00039 <= Δ/2=0.00039: True  MSE=5.16e-08
+INT4: levels= 15  Δ=0.01428  max|err|=0.00714 <= Δ/2=0.00714: True  MSE=1.70e-05
+
+== part 3
+outlier stretched per-tensor Δ by 15.0x
+clean, per-tensor INT4           Δ=0.0143  ordinary weights -> 0:  27.9%  MSE=1.70e-05
+outlier, per-tensor INT4         Δ=0.2148  ordinary weights -> 0: 100.0%  MSE=4.01e-04
+outlier, group-wise INT4 (g=128) Δ=0.0081  ordinary weights -> 0:  19.0%  MSE=1.57e-05
+
+== part 4
+INT8 (g=128) relative error: layer 1 = 0.006, layer 12 = 0.023, layer 24 = 0.032
+INT4 (g=128) relative error: layer 1 = 0.115, layer 12 = 0.393, layer 24 = 0.477
+
+== part 5
+per-step accuracy 0.99: n= 5 -> 95.1%  n=10 -> 90.4%  n=20 -> 81.8%  n=40 -> 66.9%
+per-step accuracy 0.97: n= 5 -> 85.9%  n=10 -> 73.7%  n=20 -> 54.4%  n=40 -> 29.6%
+per-step accuracy 0.95: n= 5 -> 77.4%  n=10 -> 59.9%  n=20 -> 35.8%  n=40 -> 12.9%
+
+== part 6
+model        format  weights GB  fits 80 GB?  max tok/s @ batch 1
+   7B          FP16        14.0          yes                  239
+   7B           FP8         7.0          yes                  479
+   7B  INT4 (g=128)         3.6          yes                  928
+  13B          FP16        26.0          yes                  129
+  13B           FP8        13.0          yes                  258
+  13B  INT4 (g=128)         6.7          yes                  500
+  70B          FP16       140.0           NO                   24
+  70B           FP8        70.0          yes                   48
+  70B  INT4 (g=128)        36.1          yes                   93
+(weights only: the KV cache and activations need room on top of this)
+
+== part 7
+FP32 baseline                          test MSE = 0.0031   (1.0x baseline)
+PTQ INT4 (round after training)        test MSE = 0.0294   (9.5x baseline)
+QAT INT4 (STE, fake-quant in loop)     test MSE = 0.0052   (1.7x baseline)
+
+== part 8
+sensitivity (INT3, one layer): 0.183 0.035 0.036 0.035 0.037 0.038 0.039 0.042 0.046 0.047 0.050 0.287
+mixed bits per layer:          [8, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 8] avg = 4.00
+uniform INT4 output error = 0.157
+mixed    (avg 4 bits)     = 0.116

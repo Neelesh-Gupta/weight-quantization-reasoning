@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph PTQ["Post-training quantization (PTQ)"]
+        direction LR
+        P1["Pretrain in BF16"] --> P2["Finished BF16 model"]
+        P2 -->|"GPTQ / AWQ / SmoothQuant"| P3["Calibrate on<br/>~128 samples"]
+        P3 --> P4["Round weights<br/>to INT4"]
+        P4 --> P5["Deploy INT4"]
+    end
+
+    subgraph QAT["Quantization-aware training (QAT)"]
+        direction LR
+        Q1["Pretrain in BF16"] --> Q2["Fake-quantize weights<br/>(forward)"]
+        Q2 --> Q3["Loss"]
+        Q3 --> Q4["STE gradient<br/>(backward)"]
+        Q4 --> Q5["Update FP32<br/>master weights"]
+        Q5 -.->|"repeat"| Q2
+        Q5 ==>|"done"| Q6["Export INT4"]
+        Q6 --> Q7["Deploy INT4"]
+    end
+
+    PTQ ~~~ QAT
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef decision fill:#ffe3e3,stroke:#c92a2a,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    classDef storage fill:#fff4e6,stroke:#e67700,color:#1a1a1a
+    class P1,Q1 input
+    class P2,P3,Q3,Q4 process
+    class P4,Q2 decision
+    class Q5 storage
+    class P5,Q6,Q7 output
